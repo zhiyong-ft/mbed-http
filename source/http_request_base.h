@@ -39,6 +39,12 @@
 #define HTTP_RECEIVE_BUFFER_SIZE 8 * 1024
 #endif
 
+// Timeout (ms) of each blocking socket operation on sockets created by HttpRequest/HttpsRequest
+// -1 blocks forever (original behavior). Set with mbed-http.socket-timeout
+#ifndef HTTP_SOCKET_TIMEOUT_MS
+#define HTTP_SOCKET_TIMEOUT_MS -1
+#endif
+
 class HttpRequest;
 class HttpsRequest;
 
@@ -207,6 +213,17 @@ public:
      *
      * When send() fails, this error is set.
      */
+    /**
+     * Set the timeout of each blocking socket operation (connect, TLS handshake step, send, recv).
+     * Must be called before send() to also cover connect / TLS handshake.
+     * @param timeout_ms Timeout in milliseconds, -1 blocks forever
+     */
+    void set_timeout(int timeout_ms) {
+        if (_socket) {
+            _socket->set_timeout(timeout_ms);
+        }
+    }
+
     nsapi_error_t get_error() {
         return _error;
     }

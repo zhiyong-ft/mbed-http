@@ -58,6 +58,9 @@ public:
 
         _socket = new TLSSocket();
         ((TLSSocket*)_socket)->open(network);
+        // Bound connect/handshake/send/recv, otherwise a dead link blocks the calling thread forever
+        // Set before connect so the TCP transport gets the same timeout
+        _socket->set_timeout(HTTP_SOCKET_TIMEOUT_MS);
         ((TLSSocket*)_socket)->set_root_ca_cert(ssl_ca_pem);
         network->gethostbyname(_parsed_url->host(), &address);
         address.set_port(_parsed_url->port());
