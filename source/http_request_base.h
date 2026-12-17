@@ -261,6 +261,12 @@ private:
 
 
         if (_we_created_socket) {
+            if (_dns_result != NSAPI_ERROR_OK) {
+                return _dns_result;
+            }
+            if (!address) {
+                return NSAPI_ERROR_DNS_FAILURE;
+            }
             nsapi_error_t connection_result = connect_socket(address);
             if (connection_result != NSAPI_ERROR_OK) {
                 return connection_result;
@@ -351,6 +357,9 @@ private:
 private:
     Socket* _socket;
     SocketAddress address;
+    // Result of the constructor's gethostbyname(): connect_socket() stops on a failed lookup instead of
+    // connecting to an address without an IP (the ESP32 then stalled for ~20 s resolving a garbage host name)
+    nsapi_error_t _dns_result = NSAPI_ERROR_OK;
     Callback<void(const char *at, uint32_t length)> _body_callback;
 
     ParsedUrl* _parsed_url;

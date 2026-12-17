@@ -64,7 +64,7 @@ public:
         ((TCPSocket*)_socket)->open(network);
         // Bound connect/send/recv, otherwise a dead link blocks the calling thread forever
         _socket->set_timeout(HTTP_SOCKET_TIMEOUT_MS);
-        network->gethostbyname(_parsed_url->host(), &address);
+        _dns_result = network->gethostbyname(_parsed_url->host(), &address);
         address.set_port(_parsed_url->port());
         _we_created_socket = true;
     }
