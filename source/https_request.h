@@ -23,6 +23,7 @@
 #include <map>
 #include "http_request_base.h"
 #include "TLSSocket.h"
+#include "tls_server_name.h"
 
 #ifndef HTTP_RECEIVE_BUFFER_SIZE
 #define HTTP_RECEIVE_BUFFER_SIZE 8 * 1024
@@ -96,7 +97,8 @@ public:
 
 protected:
     virtual nsapi_error_t connect_socket(SocketAddress addr) {
-        return ((TLSSocket*)_socket)->connect(addr);
+        // Refuses a server whose certificate isn't for the host in the URL
+        return tlsConnectToServer((TLSSocket*)_socket, _parsed_url->host(), addr);
     }
 };
 
