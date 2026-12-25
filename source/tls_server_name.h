@@ -42,6 +42,13 @@ static inline bool tlsHostIsIpv4(const char *host)
 
 // Connects only with the server name in place, and never without the check: set_hostname() returns nothing, so the name
 // is read back. Call right before the first connect of a socket.
+// TLS version of the last connection made, for the debug console
+inline const char *&tlsLastVersion()
+{
+    static const char *version = "none";
+    return version;
+}
+
 template <typename TlsSocket, typename Address>
 int tlsConnectToServer(TlsSocket *socket, const char *host, const Address &address)
 {
@@ -65,6 +72,8 @@ int tlsConnectToServer(TlsSocket *socket, const char *host, const Address &addre
         if (flags != 0xFFFFFFFF && (flags & MBEDTLS_X509_BADCERT_CN_MISMATCH)) {
             return TLS_ERROR_SERVER_NAME_MISMATCH;
         }
+    } else {
+        tlsLastVersion() = mbedtls_ssl_get_version(socket->get_ssl_context());
     }
     return ret;
 }
